@@ -1,0 +1,14 @@
+{
+  "name": "sawah",
+  "version": "1.0.0",
+  "description": "Turn your GitHub contribution graph into a living rice terrace.",
+  "type": "module",
+  "bin": { "sawah": "src/cli.js" },
+  "exports": "./src/render.js",
+  "files": ["src"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/BlackMarine89/sawah.git" },
+  "homepage": "https://blackmarine89.github.io/sawah/",
+  "license": "MIT"
+}

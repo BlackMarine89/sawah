@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sawah: your GitHub year as a rice terrace</title>
+<meta name="description" content="Type a GitHub username and watch the contribution graph grow into a living rice terrace.">
+<meta property="og:title" content="Sawah: your GitHub year as a rice terrace">
+<meta property="og:description" content="Type a GitHub username and see the year as a living rice terrace.">
+<meta property="og:image" content="https://blackmarine89.github.io/sawah/assets/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+<style>
+:root{--bg:#f4f1e4;--ink:#1d4038;--soft:#4f6d62;--line:#cfd3bb;--field:#fff;--go:#2f6b3a;--on:#fff;color-scheme:light}
+:root[data-t=sunset]{--bg:#2f2540;--ink:#fff0dd;--soft:#dcb9b0;--line:#5c4766;--field:#3c2f50;--go:#ffc46b;--on:#33203a;color-scheme:dark}
+:root[data-t=night]{--bg:#0a1226;--ink:#eef4ff;--soft:#a3b7d9;--line:#2a3a5e;--field:#121d38;--go:#ffd76a;--on:#1a2036;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;transition:background .5s,color .5s}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0 0 20px;color:var(--soft);max-width:62ch}
+a{color:inherit}
+form,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,button{font:inherit;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink)}
+input[name=u]{flex:1 1 200px;max-width:320px;min-width:0}
+button{cursor:pointer}
+button.go{background:var(--go);border-color:var(--go);color:var(--on);font-weight:600}
+button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+#msg{min-height:1.5em;margin:12px 0 8px}
+.frame{overflow-x:auto;border-radius:16px}
+#art{display:block;width:100%;min-width:640px;aspect-ratio:1000/440;border-radius:16px}
+.row{margin:16px 0 44px}
+h2{font-size:22px;margin:0 0 6px}
+pre{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font:14px/1.55 ui-monospace,Menlo,monospace}
+small{color:var(--soft)}
+</style>
+<main>
+  <h1>Your GitHub year, as a rice terrace</h1>
+  <p>Quiet days are flooded paddies. Busy days grow rice, and your best ones turn gold.</p>
+  <form>
+    <input name="u" aria-label="GitHub username" placeholder="GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required>
+    <button class="go">Grow it</button>
+    <button type="button" data-theme="day">Day</button>
+    <button type="button" data-theme="sunset">Sunset</button>
+    <button type="button" data-theme="night">Night</button>
+  </form>
+  <p id="msg" role="status"></p>
+  <div class="frame"><img id="art" alt=""></div>
+  <div class="row">
+    <button id="save">Download SVG</button>
+    <button id="share">Copy link</button>
+  </div>
+  <h2>Put it on your profile</h2>
+  <p>Save this as <code>.github/workflows/sawah.yml</code> in your profile repository, run it once from the Actions tab, and it replants itself every day.</p>
+  <pre id="yml"></pre>
+  <p>Then add this to your README:</p>
+  <pre id="md"></pre>
+  <button id="copy">Copy README code</button>
+  <p style="margin-top:44px"><small><a href="https://github.com/BlackMarine89/sawah">Source on GitHub</a>. This page asks the public <a href="https://github.com/grubersjoe/github-contributions-api">github-contributions-api</a> for the username you type. Nothing else leaves your browser.</small></p>
+</main>
+<script type="module">
+import { fetchDays, checkUser } from './src/data.js';
+import { render, themes } from './src/render.js';
+import { demoDays } from './test/demo.mjs';
+
+const $ = (s) => document.querySelector(s);
+const query = new URLSearchParams(location.search);
+let days = demoDays(new Date().toISOString().slice(0, 10)), user = '', url, turn = 0;
+let theme = Object.hasOwn(themes, query.get('theme') ?? '') ? query.get('theme') : matchMedia('(prefers-color-scheme:dark)').matches ? 'night' : 'day';
+
+const snippet = () => {
+  const u = user || 'USERNAME', raw = (t) => `https://raw.githubusercontent.com/${u}/${u}/sawah/${t}.svg`;
+  return `<a href="https://github.com/BlackMarine89/sawah">\n  <picture>\n    <source media="(prefers-color-scheme: dark)" srcset="${raw('night')}">\n    <img alt="My GitHub year as a rice terrace" src="${raw('day')}">\n  </picture>\n</a>`;
+};
+function draw() {
+  document.documentElement.dataset.t = theme;
+  URL.revokeObjectURL(url);
+  url = URL.createObjectURL(new Blob([render(days, { user, theme })], { type: 'image/svg+xml' }));
+  $('#art').src = url;
+  $('#art').alt = user ? `${user}'s contributions as a rice terrace` : 'Example contributions as a rice terrace';
+  $('#md').textContent = snippet();
+  for (const b of document.querySelectorAll('[data-theme]')) b.setAttribute('aria-pressed', b.dataset.theme === theme);
+}
+async function grow(name) {
+  const mine = ++turn;
+  try {
+    const next = checkUser(name);
+    $('#msg').textContent = 'Planting…';
+    const got = await fetchDays(next);
+    if (mine !== turn) return;
+    [days, user] = [got, next];
+    $('#msg').textContent = '';
+    history.replaceState(null, '', `?${new URLSearchParams({ u: user, theme })}`);
+    draw();
+  } catch (e) {
+    if (mine === turn) $('#msg').textContent = e instanceof TypeError ? 'Could not reach the contributions API. Check your connection and try again.' : e.message;
+  }
+}
+async function copy(button, text) {
+  const label = button.dataset.label ??= button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; } catch { button.textContent = 'Copy failed'; }
+  setTimeout(() => (button.textContent = label), 1500);
+}
+$('form').onsubmit = (e) => { e.preventDefault(); grow($('form').u.value); };
+document.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => {
+  theme = b.dataset.theme;
+  if (user) history.replaceState(null, '', `?${new URLSearchParams({ u: user, theme })}`);
+  draw();
+}));
+$('#save').onclick = () => Object.assign(document.createElement('a'), { href: url, download: `sawah-${user || 'example'}-${theme}.svg` }).click();
+$('#share').onclick = (e) => copy(e.target, location.href);
+$('#copy').onclick = (e) => copy(e.target, snippet());
+draw();
+fetch('./examples/sawah.yml').then((r) => r.text()).then((t) => ($('#yml').textContent = t.trim()));
+if (query.get('u')) { $('form').u.value = query.get('u'); grow(query.get('u')); }
+</script>
+</html>

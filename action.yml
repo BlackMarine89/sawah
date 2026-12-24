@@ -1,0 +1,20 @@
+name: Sawah
+description: Turn your GitHub contribution graph into a living rice terrace for your profile README.
+author: BlackMarine89
+branding: { icon: sun, color: green }
+inputs:
+  user:
+    description: GitHub username to draw. Defaults to the repository owner.
+    default: ${{ github.repository_owner }}
+  themes:
+    description: Comma-separated themes to generate (day, sunset, night).
+    default: day,sunset,night
+  branch:
+    description: Branch that holds the generated images. Its content is replaced on every run.
+    default: sawah
+  token:
+    description: Token used to read contributions and write the branch.
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: src/action.js

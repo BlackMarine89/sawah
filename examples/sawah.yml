@@ -1,0 +1,11 @@
+name: Sawah
+on:
+  schedule: [{ cron: "17 3 * * *" }] # every day
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  plant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: BlackMarine89/sawah@v1
