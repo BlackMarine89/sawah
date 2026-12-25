@@ -91,7 +91,7 @@ Set `GITHUB_TOKEN` to read from GitHub directly. Without it, the command line an
 
 One pure function, [`render()`](src/render.js), turns a list of days into a single SVG of about 80 KB. There are no dependencies, no build step and no server, and the animation is plain CSS that respects *reduce motion*. The website and the action run the same code.
 
-New themes are welcome: a theme is one block of colours in [`src/themes.js`](src/themes.js). Run the tests with `npm test`.
+New themes are welcome: a theme is mostly one block of colours in [`src/themes.js`](src/themes.js). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <sub>The pictures on this page use made-up sample data. Not affiliated with GitHub.</sub>
 
