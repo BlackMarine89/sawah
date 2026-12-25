@@ -49,6 +49,7 @@ small{color:var(--soft)}
   <div class="row">
     <button id="save">Download SVG</button>
     <button id="share">Copy link</button>
+    <button id="post">Post on X</button>
   </div>
   <h2>Put it on your profile</h2>
   <p>Save this as <code>.github/workflows/sawah.yml</code> in your profile repository, run it once from the Actions tab, and it replants itself every day.</p>
@@ -56,7 +57,7 @@ small{color:var(--soft)}
   <p>Then add this to your README:</p>
   <pre id="md"></pre>
   <button id="copy">Copy README code</button>
-  <p style="margin-top:44px"><small><a href="https://github.com/BlackMarine89/sawah">Source on GitHub</a>. This page asks the public <a href="https://github.com/grubersjoe/github-contributions-api">github-contributions-api</a> for the username you type. Nothing else leaves your browser.</small></p>
+  <p style="margin-top:44px"><small>Like it? <a href="https://github.com/BlackMarine89/sawah">Star Sawah on GitHub</a>, or <a href="https://github.com/BlackMarine89/sawah/blob/main/CONTRIBUTING.md">add a theme</a>. This page asks the public <a href="https://github.com/grubersjoe/github-contributions-api">github-contributions-api</a> for the username you type. Nothing else leaves your browser.</small></p>
 </main>
 <script type="module">
 import { fetchDays, checkUser } from './src/data.js';
@@ -109,6 +110,7 @@ document.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => {
 }));
 $('#save').onclick = () => Object.assign(document.createElement('a'), { href: url, download: `sawah-${user || 'example'}-${theme}.svg` }).click();
 $('#share').onclick = (e) => copy(e.target, location.href);
+$('#post').onclick = () => open(`https://x.com/intent/post?${new URLSearchParams({ text: user ? 'My GitHub year, as a rice terrace 🌾' : 'Your GitHub year, as a rice terrace 🌾', url: location.href })}`, '_blank', 'noopener');
 $('#copy').onclick = (e) => copy(e.target, snippet());
 draw();
 fetch('./examples/sawah.yml').then((r) => r.text()).then((t) => ($('#yml').textContent = t.trim()));
