@@ -48,6 +48,7 @@ small{color:var(--soft)}
   <div class="frame"><img id="art" alt=""></div>
   <div class="row">
     <button id="save">Download SVG</button>
+    <button id="png">Download PNG</button>
     <button id="share">Copy link</button>
     <button id="post">Post on X</button>
   </div>
@@ -109,6 +110,28 @@ document.querySelectorAll('[data-theme]').forEach((b) => (b.onclick = () => {
   draw();
 }));
 $('#save').onclick = () => Object.assign(document.createElement('a'), { href: url, download: `sawah-${user || 'example'}-${theme}.svg` }).click();
+$('#png').onclick = async (e) => {
+  const button = e.currentTarget, art = $('#art'), source = url;
+  const download = `sawah-${user || 'example'}-${theme}.png`;
+  button.disabled = true;
+  try {
+    await art.decode();
+    if (source !== url) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = art.naturalWidth;
+    canvas.height = art.naturalHeight;
+    canvas.getContext('2d').drawImage(art, 0, 0);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('PNG encoding failed');
+    const href = URL.createObjectURL(blob);
+    Object.assign(document.createElement('a'), { href, download }).click();
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
+  } catch {
+    if (source === url) $('#msg').textContent = 'Could not save the PNG. Please try again.';
+  } finally {
+    button.disabled = false;
+  }
+};
 $('#share').onclick = (e) => copy(e.target, location.href);
 $('#post').onclick = () => open(`https://x.com/intent/post?${new URLSearchParams({ text: user ? 'My GitHub year, as a rice terrace 🌾' : 'Your GitHub year, as a rice terrace 🌾', url: location.href })}`, '_blank', 'noopener');
 $('#copy').onclick = (e) => copy(e.target, snippet());
